@@ -4,6 +4,11 @@
 //  Run() 是主循环：每一帧做三件事
 //      HandleEvents() -> Update(dt) -> Render()
 //  分别对应：处理输入 / 更新逻辑 / 绘制画面。
+//
+//  Update(dt) 内部按编号顺序执行：
+//      1 向日葵产阳光    2 豌豆射手发射   3 天空掉阳光    4 波次刷僵尸
+//      5 僵尸移动/啃食   6 豌豆移动/碰撞  7 清理死亡实体  8 横幅倒计时
+//      9 胜负判定
 // ============================================================================
 
 #include "game.h"
@@ -102,7 +107,7 @@ void Game::HandleEvents() {
 
 // ---- 更新游戏逻辑 ----------------------------------------------------------
 void Game::Update(float dt) {
-  // 游戏结束（胜/负）后冻结一切逻辑
+  // 游戏结束（胜/负）后冻结一切逻辑：不再刷怪、不再移动，只等 R 重开
   if (state_ != GameState::kPlaying) {
     return;
   }
@@ -198,6 +203,7 @@ void Game::Update(float dt) {
   }
 
   // 6) 豌豆：向右飞；碰到同行的僵尸就扣血（AABB 碰撞）
+  //    先统一推进位置，再逐颗判碰撞；每颗豌豆只命中一个僵尸就 break
   for (Pea& pea : peas_) {
     pea.x += kPeaSpeed * dt;
   }
@@ -233,18 +239,22 @@ void Game::Update(float dt) {
   }
 
   // 9) 胜负判定
+  //    负：任意一只僵尸越过草坪左边界（= 进屋了）
   for (const Zombie& z : zombies_) {
     if (z.x < static_cast<float>(kLawnLeft)) {
-      state_ = GameState::kDefeat;  // 僵尸越过草坪左边界
+      state_ = GameState::kDefeat;
       return;
     }
   }
+  //    胜：波次表已全部刷完 + 场上没有僵尸
+  //    （开局 next_spawn_=0 不等于表长，所以不会一开局就误判胜利）
   if (next_spawn_ == std::size(kWaveSpawns) && zombies_.empty()) {
-    state_ = GameState::kVictory;  // 波次全部刷完且场上已清空
+    state_ = GameState::kVictory;
   }
 }
 
 // ---- 重新开始：清空一切，回到开局 -------------------------------------------
+// 窗口 window_、字体 font_、随机数引擎 rng_ 不用动（和这一局无关）
 void Game::Reset() {
   sun_ = kInitialSun;
   plants_.clear();
@@ -336,6 +346,9 @@ void Game::HandleClick(float mx, float my) {
 }
 
 // ---- 渲染一帧 --------------------------------------------------------------
+// 绘制顺序 = 叠放顺序（后画的盖住先画的）：
+//   背景 -> 顶部栏 -> 卡片 -> 网格 -> 植物 -> 僵尸 -> 豌豆 -> 阳光
+//   -> 阳光数字 -> 横幅 -> 结束画面 -> display()
 void Game::Render() {
   // 1) 整屏清成草地绿（RGB）
   window_.clear(sf::Color(116, 188, 80));

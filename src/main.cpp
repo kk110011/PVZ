@@ -6,7 +6,7 @@
 #include "game.h"
 
 int main() {
-  Game game;
-  game.Run();
+  Game game;   // 构造：创建 960×600 窗口、加载中文字体
+  game.Run();  // 进入主循环，直到窗口被关闭才返回
   return 0;
 }

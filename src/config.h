@@ -1,5 +1,13 @@
 #pragma once
 
+// ============================================================================
+//  config.h —— 全局配置常量（调数值 / 改平衡只改这里）
+//
+//  约定：
+//    * 常量一律 k 前缀 + inline constexpr（头文件被多个 .cpp 包含也不会重定义）
+//    * 速度单位 px/s，时间单位 秒，距离单位 像素
+// ============================================================================
+
 // 布局常量
 
 // 窗口
@@ -39,7 +47,9 @@ inline constexpr float kPeaInterval = 1.5f;  // 豌豆射手发射间隔（秒�
 inline constexpr int kPeaDamage = 20;        // 每颗豌豆伤害
 inline constexpr float kPeaRadius = 8.f;     // 豌豆半径（绘制 + 碰撞）
 
-// 格子左上角的像素坐标（Google 规范：函数名 PascalCase）
+// ---- 格子行列 -> 像素坐标 ----------------------------------------------
+//   TileLeft(col)：第 col 列格子左边缘的 x（例：0→48、1→144、8→816）
+//   TileTop(row) ：第 row 行格子上边缘的 y（例：0→100、1→200、4→500）
 inline constexpr int TileLeft(int col) {
   return kLawnLeft + col * kTileWidth;
 }
