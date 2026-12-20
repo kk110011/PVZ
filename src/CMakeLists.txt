@@ -4,6 +4,7 @@
 
 add_executable(pvz
     main.cpp
+    game.cpp
 )
 
 
