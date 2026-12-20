@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "pvz",
+  "version": "0.1.0",
+  "description": "植物大战僵尸（简化版）",
+  "dependencies": [
+    "sfml"
+  ]
+}
